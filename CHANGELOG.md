@@ -11,11 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Go floor raised to 1.27** (`go.mod` `go 1.27.0`). The go line follows the support window N/N−1: 1.25 has reached
-  end of life. CI now builds and tests on a single 1.27 matrix with `GOTOOLCHAIN=local` in every job, so the floor
-  is what is actually built; the oldstable legs are dropped because a local toolchain cannot build a module whose go
-  line is newer. PATCH-level: a go-line raise is not a version event of its own. The `tools` module is raised to the
-  same floor.
+- Requires Go 1.27 or newer (was Go 1.25). **Go floor raised to 1.27** (`go.mod` `go 1.27.0`, `tools` module too):
+  the go line follows the support window N/N−1 — 1.25 has reached end of life. CI now reads the floor from `go.mod`
+  (`go-version-file`) with `GOTOOLCHAIN=local` in every job, so the floor is what is actually built; the oldstable
+  legs are dropped because a local toolchain cannot build a module whose go line is newer. PATCH-level: a go-line
+  raise is not a version event of its own.
 
 ## [0.32.1] - 2026-11-25
 
