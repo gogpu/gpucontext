@@ -24,8 +24,7 @@
 ## Released
 
 ### v0.32.2 (2026-12-14)
-- Go floor raised to 1.27 (`go.mod` `go 1.27.0`, `tools` module too); CI on a single 1.27 matrix with
-  `GOTOOLCHAIN=local`
+- Go floor raised (the minimum is in the README and `go.mod`); CI reads it from `go.mod` with `GOTOOLCHAIN=local`
 
 ### v0.32.1 (2026-11-25)
 - deps: gputypes v0.8.2 → v0.9.2

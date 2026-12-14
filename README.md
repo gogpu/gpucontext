@@ -2,6 +2,8 @@
 
 Shared GPU infrastructure for the [gogpu](https://github.com/gogpu) ecosystem.
 
+**Requirements:** Go 1.27 or newer
+
 ## Overview
 
 `gpucontext` provides interfaces and utilities for sharing GPU resources across multiple packages without circular dependencies.
@@ -20,8 +22,6 @@ gpucontext imports gputypes to use shared types in interface signatures, ensurin
 ```bash
 go get github.com/gogpu/gpucontext
 ```
-
-**Requires:** Go 1.27+
 
 ## Features
 
