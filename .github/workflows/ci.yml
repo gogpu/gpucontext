@@ -1,8 +1,9 @@
 name: CI
 
 # CI Strategy:
-# - Tests run on Linux, macOS, and Windows (cross-platform shared interfaces)
-# - The Go floor is read from go.mod (go-version-file); the go line follows the support window N/N-1
+# - Tests run on Linux, macOS, and Windows: the test matrix follows the newest Go release
+#   (`stable`), and test-minimum runs the go.mod floor with GOTOOLCHAIN=local
+# - The Go-version statement is enforced by readme-parity (go.mod's go line <=> README requirements line)
 # - Pure Go: zero external dependencies (only gputypes)
 #
 # Branch Strategy (GitHub Flow):
@@ -40,7 +41,7 @@ jobs:
     - name: Set up Go
       uses: actions/setup-go@v5
       with:
-        go-version-file: go.mod
+        go-version: stable
         cache: true
 
     - name: Download dependencies
@@ -52,13 +53,15 @@ jobs:
     - name: Build all packages
       run: go build ./...
 
-  # Unit tests - Cross-platform
+  # Unit tests - Cross-platform on the newest Go release (stable alias; the floor is test-minimum)
   test:
-    name: Test - ${{ matrix.os }}
+    name: Test - ${{ matrix.os }} - Go ${{ matrix.go-version }}
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        go-version: [stable]
 
     steps:
     - name: Checkout code
@@ -67,7 +70,7 @@ jobs:
     - name: Set up Go
       uses: actions/setup-go@v5
       with:
-        go-version-file: go.mod
+        go-version: ${{ matrix.go-version }}
         cache: true
 
     - name: Download dependencies
@@ -82,13 +85,49 @@ jobs:
       run: go test -v -race -coverprofile=coverage.txt -covermode=atomic ./...
 
     - name: Upload coverage to Codecov
-      if: matrix.os == 'ubuntu-latest'
+      if: matrix.os == 'ubuntu-latest' && matrix.go-version == 'stable'
       uses: codecov/codecov-action@v4
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         file: ./coverage.txt
         flags: unittests
         name: codecov-gpucontext
+
+  # The go.mod `go` line is the promise to every importer. setup-go reads it from
+  # go-version-file; GOTOOLCHAIN=local (workflow env) keeps the job on exactly that toolchain.
+  test-minimum:
+    name: Test - ubuntu-latest - Go minimum
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version-file: go.mod
+        cache: true
+
+    - name: Go version
+      run: go version
+
+    - name: Run tests
+      run: go test -count=1 ./...
+
+  # The Go-version statement: go.mod's `go` line is the source of truth and the README
+  # carries exactly one line `**Requirements:** Go <V> or newer` — no other Go-version
+  # claim, no static Go-version badge. Fails closed.
+  readme-parity:
+    name: Requirements parity
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Check Go-version statement
+      uses: ./.github/actions/check-go-version-statement
 
   # Linting
   lint:
@@ -102,7 +141,7 @@ jobs:
     - name: Set up Go
       uses: actions/setup-go@v5
       with:
-        go-version-file: go.mod
+        go-version: stable
         cache: true
 
     - name: Run golangci-lint
@@ -123,7 +162,7 @@ jobs:
     - name: Set up Go
       uses: actions/setup-go@v5
       with:
-        go-version-file: go.mod
+        go-version: stable
         cache: true
 
     - name: Check formatting
@@ -150,7 +189,7 @@ jobs:
     - name: Set up Go
       uses: actions/setup-go@v5
       with:
-        go-version-file: go.mod
+        go-version: stable
         cache: true
 
     - name: Install go-mod-outdated
@@ -194,3 +233,26 @@ jobs:
 
         [ $WARNINGS -gt 0 ] && echo "::warning::$WARNINGS ecosystem dep(s) outdated"
         exit 0
+
+  # The one check the main-protection ruleset is meant to require. The ruleset still
+  # lists "Build - ubuntu-latest" and "Lint" today; switching it to this gate is a
+  # settings change and the owner's decision. Every job that must pass goes into needs,
+  # so adding a job or a matrix entry never touches the ruleset. if: always() and the
+  # explicit result check are both needed: a job skipped because a job it needs failed
+  # or was cancelled counts as passed for a required check, so without them a red PR
+  # could go green.
+  required:
+    name: Required checks
+    if: always()
+    needs: [build, test, test-minimum, readme-parity, lint, formatting, deps]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Every required job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do
+            if [ "$r" != success ]; then echo "::error::a required job ended with: $r"; exit 1; fi
+          done
