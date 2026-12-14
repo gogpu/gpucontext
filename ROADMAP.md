@@ -4,7 +4,7 @@
 
 `gpucontext` is the shared foundation for the [gogpu](https://github.com/gogpu) ecosystem, providing interfaces and utilities for GPU resource sharing without circular dependencies.
 
-## Current: v0.32.0
+## Current: v0.32.2
 
 - IME contract (ADR-045): one `IMEController` (cursor area, content type, surrounding text, cancel,
   capabilities), `IMEState` with UTF-8 byte ranges, optional `IMEEventSource`
@@ -22,6 +22,13 @@
 - WindowProvider, PlatformProvider, DeviceProvider, TextureUpdater, EventSource
 
 ## Released
+
+### v0.32.2 (2026-12-14)
+- Go floor raised to 1.27 (`go.mod` `go 1.27.0`, `tools` module too); CI on a single 1.27 matrix with
+  `GOTOOLCHAIN=local`
+
+### v0.32.1 (2026-11-25)
+- deps: gputypes v0.8.2 → v0.9.2
 
 ### v0.32.0 (2026-11-08)
 - IME contract per ADR-045 (breaking: `SetIMEPosition` → `SetIMECursorArea`, `IMEState` cursor fields → ranges),
