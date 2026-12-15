@@ -51,6 +51,20 @@ type KeyEvent struct {
 	Key     Key
 	Mods    Modifiers
 	Pressed bool // true = key down, false = key up
+
+	// LayoutText is the text the active keyboard layout assigns to this
+	// key press, with Shift applied and Option/Meta, Alt, Ctrl and Command
+	// ignored: shortcut and terminal policy data (the character a terminal
+	// treating Option as Meta sends). It is the layout mapping of the
+	// physical key, not committed text and not IME output - CharEvent
+	// remains the committed-text path after layout and IME.
+	//
+	// It can hold zero, one or more code points. It is set on a press only
+	// (Pressed == true), in the same KeyEvent before any CharEvent for that
+	// press. Empty means not available: a release, a key whose layout
+	// mapping is no text (F-keys, Enter, Tab, Escape, modifier keys), a dead
+	// key with no spacing text, or a platform that does not report it.
+	LayoutText string
 }
 
 func (KeyEvent) inputEventTag() {}

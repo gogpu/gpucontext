@@ -250,8 +250,8 @@ type EventSource interface {
     OnIMECompositionEnd(fn func(committed string))
     OnIMECompositionStart(fn func())
     OnIMECompositionUpdate(fn func(state IMEState))
-    OnKeyPress(func(key Key, mods Modifiers))
-    OnKeyRelease(func(key Key, mods Modifiers))
+    OnKeyPress(func(KeyEvent))
+    OnKeyRelease(func(KeyEvent))
     OnMouseMove(func(x float64, y float64))
     OnMousePress(func(button MouseButton, x float64, y float64))
     OnMouseRelease(func(button MouseButton, x float64, y float64))
@@ -473,6 +473,7 @@ type KeyEvent struct {
     Key Key
     Mods Modifiers
     Pressed bool
+    LayoutText string
 }
 
 const KeyF Key = 6
@@ -733,8 +734,8 @@ method (NullEventSource) OnFocus(func(bool))
 method (NullEventSource) OnIMECompositionEnd(func(string))
 method (NullEventSource) OnIMECompositionStart(func())
 method (NullEventSource) OnIMECompositionUpdate(func(IMEState))
-method (NullEventSource) OnKeyPress(func(Key, Modifiers))
-method (NullEventSource) OnKeyRelease(func(Key, Modifiers))
+method (NullEventSource) OnKeyPress(func(KeyEvent))
+method (NullEventSource) OnKeyRelease(func(KeyEvent))
 method (NullEventSource) OnMouseMove(func(float64, float64))
 method (NullEventSource) OnMousePress(func(MouseButton, float64, float64))
 method (NullEventSource) OnMouseRelease(func(MouseButton, float64, float64))

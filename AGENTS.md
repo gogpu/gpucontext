@@ -37,7 +37,7 @@ type WindowProvider interface {
 }
 
 type EventSource interface {
-    OnKeyPress(func(key Key, mods Modifiers))
+    OnKeyPress(func(KeyEvent))            // KeyEvent carries Key, Mods, Pressed, LayoutText
     OnMouseMove(func(x, y float64))
     // ... 12 methods total
 }
