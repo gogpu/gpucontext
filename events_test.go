@@ -10,8 +10,8 @@ func TestNullEventSource(t *testing.T) {
 	var es EventSource = NullEventSource{}
 
 	// All methods should be callable without panic
-	es.OnKeyPress(func(Key, Modifiers) {})
-	es.OnKeyRelease(func(Key, Modifiers) {})
+	es.OnKeyPress(func(KeyEvent) {})
+	es.OnKeyRelease(func(KeyEvent) {})
 	es.OnTextInput(func(string) {})
 	es.OnMouseMove(func(float64, float64) {})
 	es.OnMousePress(func(MouseButton, float64, float64) {})

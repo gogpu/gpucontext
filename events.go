@@ -24,8 +24,8 @@ import "sync"
 //	        }
 //	    })
 //
-//	    source.OnKeyPress(func(key Key, mods Modifiers) {
-//	        ui.focused.HandleKeyDown(key, mods)
+//	    source.OnKeyPress(func(ev KeyEvent) {
+//	        ui.focused.HandleKeyDown(ev.Key, ev.Mods)
 //	    })
 //	}
 //
@@ -34,11 +34,13 @@ import "sync"
 type EventSource interface {
 	// Keyboard events
 
-	// OnKeyPress registers a callback for key press events.
-	OnKeyPress(func(key Key, mods Modifiers))
+	// OnKeyPress registers a callback for key press events. The KeyEvent
+	// has Pressed = true and carries LayoutText on a press.
+	OnKeyPress(func(KeyEvent))
 
-	// OnKeyRelease registers a callback for key release events.
-	OnKeyRelease(func(key Key, mods Modifiers))
+	// OnKeyRelease registers a callback for key release events. The KeyEvent
+	// has Pressed = false, and LayoutText is empty.
+	OnKeyRelease(func(KeyEvent))
 
 	// OnTextInput registers a callback for text input events.
 	// Text input is the result of key presses after applying keyboard layouts
@@ -704,10 +706,10 @@ const (
 type NullEventSource struct{}
 
 // OnKeyPress does nothing.
-func (NullEventSource) OnKeyPress(func(Key, Modifiers)) {}
+func (NullEventSource) OnKeyPress(func(KeyEvent)) {}
 
 // OnKeyRelease does nothing.
-func (NullEventSource) OnKeyRelease(func(Key, Modifiers)) {}
+func (NullEventSource) OnKeyRelease(func(KeyEvent)) {}
 
 // OnTextInput does nothing.
 func (NullEventSource) OnTextInput(func(string)) {}

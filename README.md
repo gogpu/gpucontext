@@ -149,8 +149,8 @@ func (ui *UI) DetectTheme(provider gpucontext.WindowProvider) {
 ```go
 // In gogpu/ui - uses EventSource
 func (ui *UI) AttachEvents(source gpucontext.EventSource) {
-    source.OnKeyPress(func(key gpucontext.Key, mods gpucontext.Modifiers) {
-        ui.focused.HandleKeyDown(key, mods)
+    source.OnKeyPress(func(ev gpucontext.KeyEvent) {
+        ui.focused.HandleKeyDown(ev.Key, ev.Mods)
     })
 
     source.OnMousePress(func(button gpucontext.MouseButton, x, y float64) {
@@ -161,10 +161,10 @@ func (ui *UI) AttachEvents(source gpucontext.EventSource) {
 
 // In gogpu/gogpu - implements EventSource
 type App struct {
-    keyHandlers []func(gpucontext.Key, gpucontext.Modifiers)
+    keyHandlers []func(gpucontext.KeyEvent)
 }
 
-func (app *App) OnKeyPress(fn func(gpucontext.Key, gpucontext.Modifiers)) {
+func (app *App) OnKeyPress(fn func(gpucontext.KeyEvent)) {
     app.keyHandlers = append(app.keyHandlers, fn)
 }
 ```
