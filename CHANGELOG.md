@@ -7,6 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.32.3] - 2026-12-15
+
+### Added
+
+- `KeyEvent.LayoutText` — the text the active keyboard layout assigns to a key press, with Shift applied, Caps Lock
+  applied as the layout's locked case, and Option/Meta, Alt, Ctrl and Command ignored: shortcut and terminal policy
+  data (the character a terminal treating Option as Meta sends). AltGr (the layout's level-3 characters) remains in
+  `LayoutText` while `Mods` still reports the full modifiers. It is the layout mapping of the physical key, not
+  committed text and not IME output —
+  `CharEvent` remains the committed-text path after layout and IME. It can hold zero, one or more code points and
+  is set on a press only, in the same `KeyEvent` before any `CharEvent` for that press. Empty means not available:
+  a release, a key with no layout-text representation (function keys, modifier keys), a dead-key start with no
+  spacing text, or a platform that does not report it. Control text the layout assigns is preserved and kept
+  separate from committed text: Enter is `"\r"`, Tab `"\t"`, Escape `"\x1b"`, where the platform's layout
+  translation produces them.
+
+### Changed (breaking)
+
+- `EventSource.OnKeyPress` and `OnKeyRelease` callbacks now take `KeyEvent` instead of `(Key, Modifiers)`:
+  `OnKeyPress(func(KeyEvent))`, `OnKeyRelease(func(KeyEvent))`. A press event carries `Key`, `Mods`, `Pressed = true`
+  and `LayoutText`; a release event carries `Pressed = false` and an empty `LayoutText`. `NullEventSource` matches.
+  Pre-1.0 breaking change, circulated with the ecosystem consumers before release.
+
+### Changed
+
+- **Dependencies: gputypes v0.9.2 → v0.9.3.** gputypes v0.9.3 raises its Go floor to 1.27 and changes no API; the
+  public API golden regenerates with zero diff (1 package / 346 identifiers).
+
+### Migration
+
+`EventSource` users and implementations update the key callbacks to take `KeyEvent`:
+
+```go
+// before
+source.OnKeyPress(func(key gpucontext.Key, mods gpucontext.Modifiers) {
+    handleKey(key, mods)
+})
+// after
+source.OnKeyPress(func(ev gpucontext.KeyEvent) {
+    handleKey(ev.Key, ev.Mods) // and ev.LayoutText on a press
+})
+```
+
+`OnKeyRelease` takes the same `KeyEvent` with `Pressed == false`.
+
 ## [0.32.2] - 2026-12-14
 
 ### Changed

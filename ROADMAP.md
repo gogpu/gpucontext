@@ -4,8 +4,9 @@
 
 `gpucontext` is the shared foundation for the [gogpu](https://github.com/gogpu) ecosystem, providing interfaces and utilities for GPU resource sharing without circular dependencies.
 
-## Current: v0.32.2
+## Current: v0.32.3
 
+- `KeyEvent.LayoutText` on key presses; breaking pre-v1.0: `EventSource.OnKeyPress`/`OnKeyRelease` take `KeyEvent`
 - IME contract (ADR-045): one `IMEController` (cursor area, content type, surrounding text, cancel,
   capabilities), `IMEState` with UTF-8 byte ranges, optional `IMEEventSource`
 - `TextureRegionUpdater.UpdateRegion` struct API (`image.Rectangle` + `ImageDataLayout`, #484)
@@ -22,6 +23,11 @@
 - WindowProvider, PlatformProvider, DeviceProvider, TextureUpdater, EventSource
 
 ## Released
+
+### v0.32.3 (2026-12-15)
+- `KeyEvent.LayoutText` — layout text of a key press (Shift applied; Option/Meta/Alt/Ctrl/Command ignored; control
+  text preserved), with `EventSource.OnKeyPress`/`OnKeyRelease` now taking `KeyEvent` (breaking, pre-v1.0)
+- deps: gputypes v0.9.2 → v0.9.3
 
 ### v0.32.2 (2026-12-14)
 - Go floor raised (the minimum is in the README and `go.mod`); CI reads it from `go.mod` with `GOTOOLCHAIN=local`
