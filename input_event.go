@@ -53,11 +53,14 @@ type KeyEvent struct {
 	Pressed bool // true = key down, false = key up
 
 	// LayoutText is the text the active keyboard layout assigns to this
-	// key press, with Shift applied and Option/Meta, Alt, Ctrl and Command
-	// ignored: shortcut and terminal policy data (the character a terminal
-	// treating Option as Meta sends). It is the layout mapping of the
-	// physical key, not committed text and not IME output - CharEvent
-	// remains the committed-text path after layout and IME.
+	// key press, with Shift applied, Caps Lock applied as the layout's
+	// locked case, and Option/Meta, Alt, Ctrl and Command ignored: shortcut
+	// and terminal policy data (the character a terminal treating Option as
+	// Meta sends). AltGr (the layout's level-3 characters) remains in
+	// LayoutText while Mods still reports the full modifiers. It is the
+	// layout mapping of the physical key, not committed text and not IME
+	// output - CharEvent remains the committed-text path after layout and
+	// IME.
 	//
 	// It can hold zero, one or more code points. It is set on a press only
 	// (Pressed == true), in the same KeyEvent before any CharEvent for that

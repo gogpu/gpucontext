@@ -169,6 +169,14 @@ func (app *App) OnKeyPress(fn func(gpucontext.KeyEvent)) {
 }
 ```
 
+On a key press the callback receives a `KeyEvent` with `Key`, `Mods`, `Pressed`, and `LayoutText` — the text the
+active keyboard layout assigns to the press, with Shift applied, Caps Lock applied as the layout's locked case, and
+Option/Meta, Alt, Ctrl and Command ignored; AltGr level-3 characters remain in `LayoutText` while `Mods` still
+reports the full modifiers (shortcut and terminal policy data; control text such as Enter `"\r"`, Tab `"\t"` and
+Escape `"\x1b"` is kept).
+`LayoutText` is empty on release, for keys that have no layout text, and on platforms that do not report it;
+committed text arrives through `OnTextInput` / `CharEvent`.
+
 ### IME Support (CJK Input)
 
 `IMEState`, `IMEController` and the optional `IMEEventSource` enable Input Method Editor support for Chinese,
