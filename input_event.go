@@ -61,9 +61,12 @@ type KeyEvent struct {
 	//
 	// It can hold zero, one or more code points. It is set on a press only
 	// (Pressed == true), in the same KeyEvent before any CharEvent for that
-	// press. Empty means not available: a release, a key whose layout
-	// mapping is no text (F-keys, Enter, Tab, Escape, modifier keys), a dead
-	// key with no spacing text, or a platform that does not report it.
+	// press. Empty means not available: a release, a key with no layout-text
+	// representation (F-keys, modifier keys), a dead-key start with no
+	// spacing text, or a platform that does not report it. Control text the
+	// layout assigns is preserved and kept separate from committed text:
+	// Enter is "\r", Tab "\t", Escape "\x1b", where the platform's layout
+	// translation produces them.
 	LayoutText string
 }
 
